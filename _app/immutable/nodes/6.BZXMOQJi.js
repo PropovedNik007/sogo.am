@@ -1,0 +1,1 @@
+import{Ct as e,St as t,et as n,xt as r}from"../chunks/-Rt-QQ7t.js";import{t as i}from"../chunks/C-nkcyyT.js";function a(a,o){e(o,!0);let s=r(()=>[o.data.item.printer,o.data.item.material].filter(Boolean));i(a,{get item(){return o.data.item},parentLabel:`DIY`,parentHref:`/diy`,get extraMeta(){return n(s)},get context(){return o.data.context}}),t()}export{a as component};
