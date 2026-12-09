@@ -1,4 +1,5 @@
 <script>
+	import PageMeta from '#lib/seo/PageMeta.svelte';
 	import Breadcrumb from '#lib/components/ui/Breadcrumb.svelte';
 	import PageIntro from '#lib/components/ui/PageIntro.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
@@ -7,13 +8,11 @@
 	let { data } = $props();
 </script>
 
-<svelte:head>
-	<title>DIY — Artur Sogomonyan</title>
-	<meta
-		name="description"
-		content="Hands-on experiments, miniature work, and 3D-printing notes by Artur Sogomonyan."
-	/>
-</svelte:head>
+<PageMeta
+	path="/diy"
+	title="DIY — Artur Sogomonyan"
+	description="Hands-on experiments, miniature work, and 3D-printing notes by Artur Sogomonyan."
+/>
 
 <div class="shell page" data-section="diy">
 	<Breadcrumb items={[{ label: 'DIY' }]} />

@@ -140,6 +140,13 @@ describe('sitemap', () => {
 		expect(xml).not.toContain('/retro');
 		expect(deniedWords(xml)).toEqual([]);
 	});
+
+	it('lists sport disciplines only when they have a published note', () => {
+		const note = items.find((item) => item.discipline === 'hiking');
+		if (!note) throw new Error('Expected a published hiking note in the fixture');
+		expect(sitemapEntries([note]).map(({ path }) => path)).toContain('/sport/hiking');
+		expect(sitemapEntries([]).some(({ path }) => path.startsWith('/sport/'))).toBe(false);
+	});
 });
 
 describe('llms.txt', () => {

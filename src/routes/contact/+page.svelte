@@ -1,4 +1,5 @@
 <script>
+	import PageMeta from '#lib/seo/PageMeta.svelte';
 	import Breadcrumb from '#lib/components/ui/Breadcrumb.svelte';
 	import PageIntro from '#lib/components/ui/PageIntro.svelte';
 	import EnvelopeIcon from '#lib/icons/EnvelopeIcon.svelte';
@@ -37,12 +38,11 @@
 	];
 </script>
 
-<svelte:head
-	><title>Contact — Artur Sogomonyan</title><meta
-		name="description"
-		content="Contact Artur Sogomonyan about applied AI, machine learning, and product engineering work."
-	/></svelte:head
->
+<PageMeta
+	path="/contact"
+	title="Contact — Artur Sogomonyan"
+	description="Contact Artur Sogomonyan about applied AI, machine learning, and product engineering work."
+/>
 
 <div class="shell page">
 	<Breadcrumb items={[{ label: 'Contact' }]} />

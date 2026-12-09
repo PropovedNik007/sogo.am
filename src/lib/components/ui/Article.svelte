@@ -3,8 +3,18 @@
 	import Breadcrumb from './Breadcrumb.svelte';
 	import ToolpathOrnament from './ToolpathOrnament.svelte';
 	import GraphView from '#lib/graph/GraphView.svelte';
+	import { cv } from '#lib/content/cv.js';
+	import PageMeta from '#lib/seo/PageMeta.svelte';
+	import { PERSON_ID } from '#lib/seo/profile.js';
+	import { absoluteUrl } from '#lib/seo/site.js';
 	import { FIELD_TAGS } from '#lib/graph/taxonomy.js';
-	import { externalLinkLabel, formatNoteDate, showsDate, tagLabel } from '#lib/design/sections.js';
+	import {
+		externalLinkLabel,
+		formatNoteDate,
+		itemPath,
+		showsDate,
+		tagLabel
+	} from '#lib/design/sections.js';
 
 	/**
 	 * @typedef {object} ArticleContext
@@ -44,6 +54,37 @@
 	]);
 	// A project's `created` date is the note date, not the project period: never show it.
 	let dated = $derived(showsDate(item.section) && Boolean(item.date));
+	let path = $derived(itemPath(item));
+	let schema = $derived({
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'Article',
+				'@id': absoluteUrl(`${path}#article`),
+				mainEntityOfPage: absoluteUrl(path),
+				headline: item.title,
+				description: item.excerpt,
+				image: item.cover ? absoluteUrl('/' + item.cover) : undefined,
+				author: {
+					'@type': 'Person',
+					'@id': PERSON_ID,
+					name: cv.name,
+					url: absoluteUrl('/about')
+				},
+				datePublished: dated ? item.date : undefined,
+				inLanguage: 'en'
+			},
+			{
+				'@type': 'BreadcrumbList',
+				itemListElement: [{ label: 'Home', href: '/' }, ...crumbs].map((crumb, index) => ({
+					'@type': 'ListItem',
+					position: index + 1,
+					name: crumb.label,
+					item: absoluteUrl(crumb.href ?? path)
+				}))
+			}
+		]
+	});
 	let tools = $derived(item.tags.filter((tag) => !FIELD_TAGS.has(String(tag).toLowerCase())));
 	let liveHost = $derived.by(() => {
 		if (!item.externalLink) return '';
@@ -56,6 +97,15 @@
 	let noun = $derived(isProject ? 'project' : 'note');
 </script>
 
+<PageMeta
+	{path}
+	title={`${item.title} — ${cv.name}`}
+	description={item.excerpt}
+	image={item.cover}
+	type="article"
+	{schema}
+/>
+
 <article class="shell page" data-section={item.section}>
 	<div class="corner-ornament">
 		<ToolpathOrnament preset={item.section === 'projects' ? 'star' : 'corner'} align="right" />
@@ -65,12 +115,11 @@
 		<p class="eyebrow">{parentLabel}</p>
 		<h1>{item.title}</h1>
 		<p class="lede">{item.excerpt}</p>
-		{#if dated || extraMeta.length}
-			<div class="article-meta">
-				{#if dated}<time datetime={item.date}>{formatNoteDate(item.date)}</time>{/if}
-				{#each extraMeta as value (value)}<span>{value}</span>{/each}
-			</div>
-		{/if}
+		<div class="article-meta">
+			<a href={sitePath('/about')}>{cv.name}</a>
+			{#if dated}<time datetime={item.date}>{formatNoteDate(item.date)}</time>{/if}
+			{#each extraMeta as value (value)}<span>{value}</span>{/each}
+		</div>
 		{#if item.externalLink}
 			<div class="actions">
 				<a class="button primary" href={item.externalLink} target="_blank" rel="noopener noreferrer"

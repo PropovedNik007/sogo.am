@@ -13,11 +13,6 @@
 	);
 </script>
 
-<svelte:head>
-	<title>{data.item.title} — {meta.label} — Artur Sogomonyan</title>
-	<meta name="description" content={data.item.excerpt} />
-</svelte:head>
-
 <Article
 	item={data.item}
 	parentLabel={meta.label}

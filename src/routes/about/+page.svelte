@@ -1,4 +1,7 @@
 <script>
+	import PageMeta from '#lib/seo/PageMeta.svelte';
+	import { PROFILE_DESCRIPTION, profileSchema } from '#lib/seo/profile.js';
+	import { PROFILE_IMAGE } from '#lib/seo/site.js';
 	import { sitePath, staticPath } from '#lib/paths.js';
 	import Breadcrumb from '#lib/components/ui/Breadcrumb.svelte';
 	import PageIntro from '#lib/components/ui/PageIntro.svelte';
@@ -7,19 +10,20 @@
 	const msc = cv.education[0];
 </script>
 
-<svelte:head
-	><title>About — {cv.name}</title><meta
-		name="description"
-		content="About {cv.name}, {cv.headline} in {cv.location}: experience, education, toolkit, and languages."
-	/></svelte:head
->
+<PageMeta
+	path="/about"
+	title={`About ${cv.name} | Experience and Education`}
+	description={`Explore ${cv.name}’s work in applied AI and industrial 3D printing at Flexam, his TU Wien data science degree, and his research publication.`}
+	type="profile"
+	schema={profileSchema}
+/>
 
 <div class="shell page">
 	<Breadcrumb items={[{ label: 'About' }]} />
 	<PageIntro
 		eyebrow="{cv.headline} · {cv.location}"
-		title="About"
-		description="I work where models meet products: shaping the data, testing the method, building the service, and making the result understandable to the person using it."
+		title={cv.name}
+		description={PROFILE_DESCRIPTION}
 	>
 		<a class="button primary" href={cv.pdf.href} target="_blank" rel="noopener noreferrer"
 			>{cv.pdf.label} ({cv.pdf.note}) <span aria-hidden="true">↗</span></a
@@ -31,7 +35,13 @@
 	<section class="profile-grid">
 		<div class="portrait">
 			<div class="frame drift-scope">
-				<img class="drift-media" src={staticPath('images/profile.png')} alt={cv.name} />
+				<img
+					class="drift-media"
+					src={staticPath(PROFILE_IMAGE)}
+					alt={cv.name}
+					width="960"
+					height="1280"
+				/>
 			</div>
 		</div>
 		<div class="manifesto">
@@ -81,11 +91,15 @@
 					</div>
 					<div>
 						<h3>{entry.role ?? entry.org}</h3>
-						{#if entry.role}<p class="place">{entry.org}</p>{/if}
+						{#if entry.role}
+							<p class="place">
+								{#if entry.source}<a href={entry.source}>{entry.org}</a>{:else}{entry.org}{/if}
+							</p>
+						{/if}
 						<p>{entry.summary}</p>
 						{#if entry.project}
 							<a class="entry-link" href={sitePath(cvProjectPath(entry.project))}
-								>View project <span aria-hidden="true">→</span></a
+								>View {entry.org} project <span aria-hidden="true">→</span></a
 							>
 						{/if}
 					</div>

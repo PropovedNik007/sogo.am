@@ -15,6 +15,7 @@ export const SITE_URL = SITE_ORIGIN;
 export const CITY = cv.location.split(',')[0].trim();
 export const COUNTRY = 'Austria';
 export const COUNTRY_CODE = 'AT';
+export const PROFILE_IMAGE = 'images/profile.jpg';
 
 /** Approved public contact channels. */
 export const PROFILE = {

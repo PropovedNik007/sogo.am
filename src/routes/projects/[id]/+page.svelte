@@ -4,11 +4,6 @@
 	let { data } = $props();
 </script>
 
-<svelte:head>
-	<title>{data.item.title} — Artur Sogomonyan</title>
-	<meta name="description" content={data.item.excerpt} />
-</svelte:head>
-
 <!-- Right after the text it illustrates, before gallery and related work. -->
 {#snippet slicer()}
 	<MiniSlicer />

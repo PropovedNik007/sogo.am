@@ -14,7 +14,6 @@ export const STATIC_PATHS = [
 	SECTION_META.projects.path,
 	SECTION_META.diy.path,
 	SECTION_META.sport.path,
-	...DISCIPLINES.map((discipline) => DISCIPLINE_META[discipline].path),
 	'/about',
 	'/contact',
 	'/faq'
@@ -35,8 +34,16 @@ export const EXCLUDED_PATHS = ['/retro', '/graph'];
  * @returns {SitemapEntry[]}
  */
 export function sitemapEntries(items) {
+	const publishedDisciplines = new Set(
+		items.filter((item) => item.section === 'sport').map((item) => item.discipline)
+	);
 	/** @type {SitemapEntry[]} */
-	const entries = STATIC_PATHS.map((path) => ({ path }));
+	const entries = [
+		...STATIC_PATHS,
+		...DISCIPLINES.filter((discipline) => publishedDisciplines.has(discipline)).map(
+			(discipline) => DISCIPLINE_META[discipline].path
+		)
+	].map((path) => ({ path }));
 	for (const item of items) {
 		const date = item.updated || item.date;
 		entries.push({

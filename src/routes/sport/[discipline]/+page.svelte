@@ -1,5 +1,6 @@
 <script>
 	// @ts-nocheck -- discipline is validated in the matching server load
+	import PageMeta from '#lib/seo/PageMeta.svelte';
 	import { sitePath } from '#lib/paths.js';
 	import Breadcrumb from '#lib/components/ui/Breadcrumb.svelte';
 	import PageIntro from '#lib/components/ui/PageIntro.svelte';
@@ -12,12 +13,12 @@
 	let others = $derived(Object.entries(DISCIPLINE_META).filter(([key]) => key !== data.discipline));
 </script>
 
-<svelte:head
-	><title>{meta.label} — Sport — Artur Sogomonyan</title><meta
-		name="description"
-		content={`${meta.label} notes by Artur Sogomonyan.`}
-	/></svelte:head
->
+<PageMeta
+	path={meta.path}
+	title={`${meta.label} — Sport — Artur Sogomonyan`}
+	description={`${meta.label} notes by Artur Sogomonyan.`}
+	noindex={!data.items.length}
+/>
 
 <div class="shell page" data-section="sport">
 	<div class="intro" class:hiking={data.discipline === 'hiking'}>

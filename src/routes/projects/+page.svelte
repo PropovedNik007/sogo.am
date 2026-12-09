@@ -1,4 +1,5 @@
 <script>
+	import PageMeta from '#lib/seo/PageMeta.svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import Breadcrumb from '#lib/components/ui/Breadcrumb.svelte';
 	import PageIntro from '#lib/components/ui/PageIntro.svelte';
@@ -127,13 +128,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Projects — Artur Sogomonyan</title>
-	<meta
-		name="description"
-		content="Applied AI, machine learning, computer vision, 3D toolpath, RAG, and full-stack engineering projects by Artur Sogomonyan."
-	/>
-</svelte:head>
+<PageMeta
+	path="/projects"
+	title="AI and Engineering Projects — Artur Sogomonyan"
+	description="Explore Artur Sogomonyan’s projects in computer vision, multi-axis 3D printing, retrieval-augmented generation, and full-stack engineering."
+/>
 
 <div class="shell page" data-section="projects">
 	<Breadcrumb items={[{ label: 'Projects' }]} />

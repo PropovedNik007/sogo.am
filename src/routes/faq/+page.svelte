@@ -1,11 +1,12 @@
 <script>
+	import PageMeta from '#lib/seo/PageMeta.svelte';
 	import { onMount } from 'svelte';
 	import { sitePath } from '#lib/paths.js';
 	import Breadcrumb from '#lib/components/ui/Breadcrumb.svelte';
 	import PageIntro from '#lib/components/ui/PageIntro.svelte';
 	import { cv } from '#lib/content/cv.js';
 	import { FAQ_GROUPS } from '#lib/content/faq.js';
-	import { absoluteUrl, jsonLdScript } from '#lib/seo/site.js';
+	import { absoluteUrl } from '#lib/seo/site.js';
 
 	let { data } = $props();
 
@@ -53,14 +54,12 @@
 	});
 </script>
 
-<svelte:head>
-	<title>FAQ — {cv.name}</title>
-	<meta
-		name="description"
-		content="Frequently asked questions about {cv.name}, {cv.headline} in {cv.location}: background, education, languages, skills, projects, CV download, and contact."
-	/>
-	{@html jsonLdScript(faqSchema)}
-</svelte:head>
+<PageMeta
+	path="/faq"
+	title={`FAQ — ${cv.name}`}
+	description="Frequently asked questions about {cv.name}, {cv.headline} in {cv.location}: background, education, languages, skills, projects, CV download, and contact."
+	schema={faqSchema}
+/>
 
 <div class="shell page">
 	<Breadcrumb items={[{ label: 'FAQ' }]} />

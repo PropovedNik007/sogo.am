@@ -1,4 +1,6 @@
 <script>
+	import PageMeta from '#lib/seo/PageMeta.svelte';
+	import { PROFILE_DESCRIPTION, siteSchema } from '#lib/seo/profile.js';
 	import { sitePath } from '#lib/paths.js';
 	import HelixHero from '#lib/components/hero/helix/HelixHero.svelte';
 	import { nameLines } from '#lib/components/hero/helix/letters.js';
@@ -299,13 +301,12 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{cv.name} — {cv.headline}</title>
-	<meta
-		name="description"
-		content="{cv.headline} in {cv.location} building applied machine-learning systems, computer-vision pipelines, 3D geometry and toolpath software for multi-axis manufacturing, and full-stack products."
-	/>
-</svelte:head>
+<PageMeta
+	path="/"
+	title={`${cv.name} — ${cv.headline} in ${cv.location}`}
+	description={PROFILE_DESCRIPTION}
+	schema={siteSchema}
+/>
 
 <div class="tab-flow" data-hero={heroStatus} bind:this={flow}>
 	<!-- The universe behind the hero and the tab section: a static starfield

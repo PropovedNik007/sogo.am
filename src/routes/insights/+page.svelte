@@ -1,4 +1,5 @@
 <script>
+	import PageMeta from '#lib/seo/PageMeta.svelte';
 	import { sitePath } from '#lib/paths.js';
 	import Breadcrumb from '#lib/components/ui/Breadcrumb.svelte';
 	import ToolpathOrnament from '#lib/components/ui/ToolpathOrnament.svelte';
@@ -38,13 +39,11 @@
 	]);
 </script>
 
-<svelte:head>
-	<title>Insights — Artur Sogomonyan</title>
-	<meta
-		name="description"
-		content="Artur Sogomonyan's work as data: an interactive knowledge graph of projects, fields of work and organisations, a project flow chart, a self-assessed skills profile, and GitHub activity: public and private commits per month plus combined totals from work in private repositories."
-	/>
-</svelte:head>
+<PageMeta
+	path="/insights"
+	title="Insights — Artur Sogomonyan"
+	description="Explore Artur Sogomonyan’s project knowledge graph, fields of work, skills profile, and GitHub activity."
+/>
 
 <div class="shell page">
 	<Breadcrumb items={[{ label: 'Insights' }]} />

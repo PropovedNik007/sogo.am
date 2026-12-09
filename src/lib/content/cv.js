@@ -30,6 +30,7 @@ import { itemPath } from '../design/sections.js';
  * @property {boolean} [current]
  * @property {string} summary
  * @property {string} [project] Content slug in `content/projects`.
+ * @property {string} [source] Public source confirming the role.
  */
 
 /**
@@ -158,7 +159,8 @@ export const cv = {
 			current: true,
 			summary:
 				'Software for industrial multi-axis additive manufacturing: 3D segmentation, slicing, toolpath and G-code generation for robot arms and multi-axis machines, and the full-stack slicer product in Go, Rust, Python, and TypeScript.',
-			project: 'flexam'
+			project: 'flexam',
+			source: 'https://flexam.tech/blog/artur-joins-flexam'
 		},
 		{
 			id: 'susteam',
