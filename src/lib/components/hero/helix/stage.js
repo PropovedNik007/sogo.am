@@ -2,8 +2,7 @@
  * Runtime of the Eye of the Helix hero, loaded only by HelixHero.svelte's
  * dynamic import (never with reduced motion), together with three.js and
  * GSAP. Wires the three layers (Pattern 1): scene.js renders, motion.js
- * animates, the component's HTML stays the UI. Returns one teardown that
- * undoes everything it set up.
+ * animates, the component's HTML stays the UI. Returns controls for the scene and its teardown.
  *
  * One WebGL context for the whole home page: the canvas lives in the page's
  * universe layer (a sticky, full-viewport layer behind the hero and the tab
@@ -37,7 +36,7 @@ import { initMotion } from './motion.js';
  * @param {string} options.textureUrl The space photo.
  * @param {() => boolean} options.isCurrent False once the component has moved on (unmounted, motion reduced).
  * @param {(status: HelixStatus) => void} options.onStatus
- * @returns {Promise<(() => void) | null>} Teardown, or null when nothing was started.
+ * @returns {Promise<{ dispose: () => void, playCollapse: () => void } | null>}
  */
 export async function startHelix({ els, toolpath, textureUrl, isCurrent, onStatus }) {
 	const texture = await loadTexture(textureUrl);
@@ -265,13 +264,10 @@ export async function startHelix({ els, toolpath, textureUrl, isCurrent, onStatu
 		// Crossfade only once a frame is on the canvas.
 		let firstFrame = requestAnimationFrame(() => {
 			firstFrame = 0;
-			if (isCurrent() && !lost) {
-				onStatus('ready');
-				motion.playArrival();
-			}
+			if (isCurrent() && !lost) onStatus('ready');
 		});
 		undo.push(() => cancelAnimationFrame(firstFrame));
 
-		return teardown;
+		return { dispose: teardown, playCollapse: motion.playCollapse };
 	}
 }

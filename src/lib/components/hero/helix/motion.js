@@ -51,7 +51,8 @@ const LETTER_DEPTH = 420;
 const LETTER_SHRINK = 0.92;
 
 /** Press-and-hold never starts on content or controls, only on empty hero space. */
-const NO_HOLD = 'a, button, input, textarea, select, label, summary, h1, h2, p, li, [data-no-hold]';
+const NO_HOLD =
+	'a, button:not(.scene-trigger), input, textarea, select, label, summary, h1, h2, p, li, [data-no-hold]';
 
 /**
  * @param {object} options
@@ -517,7 +518,10 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 	listen(window, 'blur', () => release());
 
 	return {
-		playArrival() {
+		playCollapse() {
+			if (!enabled() || holding || arrival?.isActive() || bangTl?.isActive()) return;
+			// A quick pointer click can leave the hold easing back to rest.
+			if (holdTl?.isActive()) halt();
 			ctx.add(() => {
 				arrival = gsap
 					.timeline()

@@ -8,10 +8,11 @@
 	/**
 	 * Eye of the Helix: the home hero's background. The server renders the
 	 * static space photo and the arevakhach ornament; in the browser three.js
-	 * and GSAP load on pointer movement or activation (never with reduced motion).
-	 * On activation the sign collapses and reforms as the WebGL scene takes
+	 * and GSAP load on hover or activation (never with reduced motion).
+	 * On hover the WebGL scene takes
 	 * over: a warp-speed starfield, the Helix nebula and the eternity sign
-	 * built from the ornament's own toolpath, at the same spot. The name stays
+	 * built from the ornament's own toolpath, at the same spot. Clicking or tapping
+	 * the hero collapses and reforms the sign. The name stays
 	 * readable throughout; its letters move only when hovered (a round trip:
 	 * they fly into the sign and come back on their own) and on press-and-hold
 	 * (pulled into the sign, then burst back on release).
@@ -68,21 +69,17 @@
 	let reducedMotion = $state(false);
 	let canAnimate = $state(false);
 
-	/** @type {Promise<typeof import('./stage.js')> | undefined} */
-	let runtime;
+	let collapsePending = false;
+	/** @type {Awaited<ReturnType<typeof import('./stage.js').startHelix>>} */
+	let scene = null;
 
-	function loadRuntime() {
-		return (runtime ??= import('./stage.js').catch((error) => {
-			runtime = undefined;
-			throw error;
-		}));
-	}
-
-	/** @param {PointerEvent} event */
-	function warmOnHover(event) {
-		if (event.pointerType === 'touch' || runtime) return;
-		// Moving over the artwork can warm the code without starting a scene.
-		void loadRuntime().catch(() => {});
+	function collapseSign() {
+		if (status === 'fallback') return;
+		if (status === 'ready') scene?.playCollapse();
+		else {
+			collapsePending = true;
+			enabled = true;
+		}
 	}
 
 	/** Cheap check before fetching three.js; context creation can still fail, see start(). */
@@ -100,6 +97,18 @@
 		update();
 		preference.addEventListener('change', update);
 		return () => preference.removeEventListener('change', update);
+	});
+
+	$effect(() => {
+		const target = landing;
+		if (!target || enabled || !canAnimate || reducedMotion) return;
+		/** @param {PointerEvent} event */
+		function revealOnHover(event) {
+			// Pointer movement confirms an actual hover, including on hybrid devices.
+			if (event.pointerType !== 'touch') enabled = true;
+		}
+		target.addEventListener('pointermove', revealOnHover, { passive: true });
+		return () => target.removeEventListener('pointermove', revealOnHover);
 	});
 
 	$effect(() => {
@@ -125,32 +134,35 @@
 	/** @param {import('./stage.js').HelixElements} els */
 	function mount(els) {
 		let active = true;
-		/** @type {(() => void) | null} */
-		let teardown = null;
 		const isCurrent = () => active;
 
 		async function start() {
 			status = 'loading';
 			try {
 				// three.js, GSAP and ScrollTrigger come only with this chunk.
-				const { startHelix } = await loadRuntime();
+				const { startHelix } = await import('./stage.js');
 				if (!isCurrent()) return;
-				const done = await startHelix({
+				const started = await startHelix({
 					els,
 					toolpath: heroToolpath,
 					textureUrl: spaceUrl,
 					isCurrent,
 					onStatus: (next) => {
-						if (isCurrent()) status = next;
+						if (!isCurrent()) return;
+						status = next;
+						if (next === 'ready' && collapsePending && scene) {
+							collapsePending = false;
+							scene.playCollapse();
+						}
 					}
 				});
-				if (!done) return;
+				if (!started) return;
 				// The scene may have been switched off while startHelix was returning.
 				if (!isCurrent()) {
-					done();
+					started.dispose();
 					return;
 				}
-				teardown = done;
+				scene = started;
 			} catch {
 				if (isCurrent()) status = 'fallback';
 			}
@@ -159,7 +171,9 @@
 		start();
 		return () => {
 			active = false;
-			teardown?.();
+			scene?.dispose();
+			scene = null;
+			collapsePending = false;
 			status = 'static';
 		};
 	}
@@ -193,13 +207,7 @@
 		</div>
 	</div>
 	{#if canAnimate && !reducedMotion}
-		<button
-			type="button"
-			class="scene-trigger"
-			aria-pressed={enabled}
-			aria-label="Animate the hero"
-			onpointermove={warmOnHover}
-			onclick={() => (enabled = !enabled)}
+		<button type="button" class="scene-trigger" aria-label="Animate the hero" onclick={collapseSign}
 		></button>
 		{#if status === 'loading' || status === 'fallback'}
 			<span class="visually-hidden" role="status">

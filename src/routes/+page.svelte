@@ -722,11 +722,11 @@
 		--hero-fade-start: calc(0.55 * var(--drift-range));
 		--hero-fade-to: 0.55;
 	}
-	/* Let the artwork receive the initial click while keeping the hero links
-	   above it. The animated heading handles its own pointer events. */
-	.tab-flow:not([data-hero='ready']) .stage:has(:global(.scene-trigger)) .hero-inner {
+	/* Let the artwork receive hover and clicks through the layout grid. */
+	.stage:has(:global(.scene-trigger)) .hero-inner {
 		pointer-events: none;
 	}
+	[data-hero='ready'] h1,
 	.hero-actions a {
 		pointer-events: auto;
 	}
