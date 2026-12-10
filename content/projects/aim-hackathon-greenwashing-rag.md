@@ -1,7 +1,7 @@
 ---
 visibility: public
 section: projects
-cover: images/projects/aim-hackathon.jpg
+cover: images/projects/aim-hackathon.webp
 created: 2024-10-01
 updated: 2026-11-22
 tags: [RAG, LangChain, Flask, OpenAI, ESG]

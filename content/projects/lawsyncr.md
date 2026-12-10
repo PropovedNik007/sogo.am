@@ -1,7 +1,7 @@
 ---
 visibility: public
 section: projects
-cover: images/projects/lawsyncr.png
+cover: images/projects/lawsyncr.webp
 created: 2024-08-01
 updated: 2026-07-21
 tags: [full-stack, RAG, Flask, Svelte, LLM]

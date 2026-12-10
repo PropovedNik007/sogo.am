@@ -1,7 +1,7 @@
 ---
 visibility: public
 section: projects
-cover: images/projects/susteam.png
+cover: images/projects/susteam.webp
 featured: true
 featured_order: 2
 created: 2024-01-01

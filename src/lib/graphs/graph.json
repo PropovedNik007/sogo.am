@@ -324,7 +324,7 @@
 			"external": "https://propovednik007.github.io/reelmate/",
 			"subtitle": "Projects",
 			"excerpt": "An AI-driven platform that streamlines creating and distributing short-form video content across major social media platforms. Transforms text content into videos,…",
-			"cover": "images/projects/reelmate.png",
+			"cover": "images/projects/reelmate.webp",
 			"tags": [
 				"FastAPI",
 				"AsyncIO",
@@ -346,7 +346,7 @@
 			"href": "/projects/aim-hackathon-greenwashing-rag",
 			"subtitle": "Projects",
 			"excerpt": "A platform built during the AIM Hackathon (hosted by TIMETOACT Group, October 2024) that uses Retrieval-Augmented Generation to detect greenwashing in corporate ESG…",
-			"cover": "images/projects/aim-hackathon.jpg",
+			"cover": "images/projects/aim-hackathon.webp",
 			"tags": [
 				"RAG",
 				"LangChain",
@@ -370,7 +370,7 @@
 			"href": "/projects/lawsyncr",
 			"subtitle": "Projects",
 			"excerpt": "Led end-to-end full-stack development of a legal-tech MVP, integrating machine learning components.",
-			"cover": "images/projects/lawsyncr.png",
+			"cover": "images/projects/lawsyncr.webp",
 			"tags": [
 				"full-stack",
 				"RAG",
@@ -418,7 +418,7 @@
 			"href": "/projects/printerra",
 			"subtitle": "Projects",
 			"excerpt": "Diploma thesis (BSc, BMSTU): a 3D-printer failure-detection system based on computer vision.",
-			"cover": "images/projects/3dprinterthesis.png",
+			"cover": "images/projects/3dprinterthesis.webp",
 			"tags": [
 				"machine-learning",
 				"OpenCV",
@@ -464,7 +464,7 @@
 			"href": "/projects/cryptex",
 			"subtitle": "Projects",
 			"excerpt": "An NFT platform where users authenticate via MetaMask and store/manage seed phrases as encoded NFTs. Built the backend interfacing with the Polygon blockchain for…",
-			"cover": "images/projects/cryptex.png",
+			"cover": "images/projects/cryptex.webp",
 			"tags": [
 				"NFT",
 				"MetaMask",
@@ -487,7 +487,7 @@
 			"external": "https://susteam.at/",
 			"subtitle": "Projects",
 			"excerpt": "From January 2023 to February 2025, I served as co-founder and CTO of an ESG analytics platform for the hospitality industry. I architected and built the product…",
-			"cover": "images/projects/susteam.png",
+			"cover": "images/projects/susteam.webp",
 			"tags": [
 				"React",
 				"FastAPI",
@@ -515,7 +515,7 @@
 			"href": "/projects/rail4future",
 			"subtitle": "Projects",
 			"excerpt": "I worked as a Research Data Scientist at TU Wien from February to July 2024, analyzing rail irregularities for the Rail4Future digital-twin platform with industrial…",
-			"cover": "images/projects/rail4future.jpg",
+			"cover": "images/projects/rail4future.webp",
 			"tags": [
 				"Python",
 				"LSTM",
@@ -540,7 +540,7 @@
 			"href": "/projects/glosav",
 			"subtitle": "Projects",
 			"excerpt": "As a Machine Learning Analyst at GLOSAV from February to July 2021, I developed a computer-vision pipeline for railway-route and obstacle detection. The work combined…",
-			"cover": "images/projects/glosav.jpg",
+			"cover": "images/projects/glosav.webp",
 			"tags": [
 				"Python",
 				"machine-learning",

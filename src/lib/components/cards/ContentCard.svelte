@@ -1,3 +1,11 @@
+<script module>
+	const thumbnails = import.meta.glob('/src/lib/images/cards/*.webp', {
+		eager: true,
+		import: 'default',
+		query: '?url'
+	});
+</script>
+
 <script>
 	// @ts-nocheck -- item shape is normalized by the build-time content loader
 	import { sitePath, staticPath } from '#lib/paths.js';
@@ -25,6 +33,11 @@
 	let { item, featured = false, headingLevel = 2 } = $props();
 
 	let href = $derived(sitePath(itemPath(item)));
+	let thumbnail = $derived(
+		!featured && item.cover?.startsWith('images/projects/')
+			? thumbnails[`/src/lib/images/cards/${item.cover.split('/').at(-1)}`]
+			: undefined
+	);
 	let discipline = $derived(
 		item.section === 'sport' && item.discipline ? DISCIPLINE_META[item.discipline] : null
 	);
@@ -64,7 +77,7 @@
 			{#if item.cover}
 				<img
 					class="drift-media"
-					src={staticPath(item.cover)}
+					src={thumbnail ?? staticPath(item.cover)}
 					alt=""
 					loading="lazy"
 					decoding="async"

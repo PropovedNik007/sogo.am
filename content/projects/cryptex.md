@@ -1,7 +1,7 @@
 ---
 visibility: public
 section: projects
-cover: images/projects/cryptex.png
+cover: images/projects/cryptex.webp
 created: 2024-02-01
 updated: 2024-02-01
 tags: [NFT, MetaMask, Polygon, Solidity]

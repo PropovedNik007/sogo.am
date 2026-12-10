@@ -399,7 +399,7 @@
 		{tabId}
 		{panelId}
 		onselect={selectTab}
-		rise={heroStatus !== 'fallback'}
+		rise={heroStatus === 'ready'}
 	/>
 
 	<!-- Every panel is server-rendered and the inactive ones are hidden, so each
@@ -722,6 +722,14 @@
 		--hero-fade-start: calc(0.55 * var(--drift-range));
 		--hero-fade-to: 0.55;
 	}
+	/* Let the artwork receive the initial click while keeping the hero links
+	   above it. The animated heading handles its own pointer events. */
+	.tab-flow:not([data-hero='ready']) .stage:has(:global(.scene-trigger)) .hero-inner {
+		pointer-events: none;
+	}
+	.hero-actions a {
+		pointer-events: auto;
+	}
 	/* One column left of the sign: eyebrow, name, roles, buttons. A container,
 	   so the name is sized to the room it has. */
 	.hero-copy {
@@ -781,10 +789,10 @@
 	@media (prefers-reduced-motion: no-preference) {
 		/* Each chevron flies down and fades, half a flight apart, so one
 		   is always in sight. */
-		.cue-glyph path {
+		[data-hero='ready'] .cue-glyph path {
 			animation: cue-fly var(--cue-loop) cubic-bezier(0.45, 0, 0.55, 1) infinite;
 		}
-		.cue-glyph .cue-trail {
+		[data-hero='ready'] .cue-glyph .cue-trail {
 			animation-delay: calc(-0.5 * var(--cue-loop));
 		}
 		/* Fades with the scroll itself, gone (and out of the tab order) a
@@ -868,16 +876,16 @@
 	   rise, so an engine never gets the hold without the rise. */
 	@supports (animation-timeline: view()) and (timeline-scope: none) {
 		@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
-			:global(html:not([data-gcode='on'])) .tab-flow:not([data-hero='fallback']) .landing::after {
+			:global(html:not([data-gcode='on'])) .tab-flow[data-hero='ready'] .landing::after {
 				content: '';
 				display: block;
 				height: var(--hold);
 			}
-			:global(html:not([data-gcode='on'])) .tab-flow:not([data-hero='fallback']) .stage {
+			:global(html:not([data-gcode='on'])) .tab-flow[data-hero='ready'] .stage {
 				position: sticky;
 				top: 0;
 			}
-			:global(html:not([data-gcode='on'])) .tab-flow:not([data-hero='fallback']) .hero-inner {
+			:global(html:not([data-gcode='on'])) .tab-flow[data-hero='ready'] .hero-inner {
 				animation: hero-hold-out ease-in both;
 				animation-timeline: --hero-runway;
 				animation-range: contain 10% contain 80%;
@@ -885,13 +893,10 @@
 			/* The scrim (HelixHero.svelte) is night behind the copy: it leaves
 			   with it, so when the stage scrolls away its bottom edge draws no
 			   line across the scene that runs on behind the tab bar. */
-			:global(html:not([data-gcode='on'])) .tab-flow:not([data-hero='fallback']) .stage {
+			:global(html:not([data-gcode='on'])) .tab-flow[data-hero='ready'] .stage {
 				--scrim-feather: 0px;
 			}
-			:global(html:not([data-gcode='on']))
-				.tab-flow:not([data-hero='fallback'])
-				.stage
-				:global(.scrim) {
+			:global(html:not([data-gcode='on'])) .tab-flow[data-hero='ready'] .stage :global(.scrim) {
 				animation: scrim-out ease-in both;
 				animation-timeline: --hero-runway;
 				animation-range: contain 10% contain 80%;
@@ -902,11 +907,8 @@
 			   the frame as they leave and the rain never has the screen to
 			   itself. */
 			@media (max-aspect-ratio: 21/20), (max-width: 760px) {
-				:global(html:not([data-gcode='on'])) .tab-flow:not([data-hero='fallback']) .hero-inner,
-				:global(html:not([data-gcode='on']))
-					.tab-flow:not([data-hero='fallback'])
-					.stage
-					:global(.scrim) {
+				:global(html:not([data-gcode='on'])) .tab-flow[data-hero='ready'] .hero-inner,
+				:global(html:not([data-gcode='on'])) .tab-flow[data-hero='ready'] .stage :global(.scrim) {
 					animation-range: contain 0% contain 100%;
 				}
 			}
@@ -939,21 +941,6 @@
 	@media print {
 		.scroll-cue {
 			display: none;
-		}
-	}
-	.hero-copy > * {
-		animation: rise 650ms var(--ease-out) both;
-	}
-	.hero-copy > :nth-child(3) {
-		animation-delay: 80ms;
-	}
-	.hero-copy > :nth-child(4) {
-		animation-delay: 160ms;
-	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translateY(14px);
 		}
 	}
 	/* Only the hero eyebrow takes the hero's blue; section eyebrows below

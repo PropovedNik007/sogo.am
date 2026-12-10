@@ -1,7 +1,7 @@
 ---
 visibility: public
 section: projects
-cover: images/projects/reelmate.png
+cover: images/projects/reelmate.webp
 created: 2025-02-01
 updated: 2025-02-01
 tags: [FastAPI, AsyncIO, OpenAI, social-media-automation]

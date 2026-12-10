@@ -1,7 +1,7 @@
 ---
 visibility: public
 section: projects
-cover: images/projects/glosav.jpg
+cover: images/projects/glosav.webp
 featured: true
 featured_order: 4
 created: 2024-01-01

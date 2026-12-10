@@ -1,18 +1,15 @@
-<script module>
-	/** The arrival plays once per visit; later mounts open on the finished scene. */
-	const session = { introPlayed: false };
-</script>
-
 <script>
 	import { untrack } from 'svelte';
 	import ToolpathOrnament from '#lib/components/ui/ToolpathOrnament.svelte';
 	import heroToolpath from '#lib/design/ornaments/hero.json';
-	import spaceUrl from '#lib/images/space.jpg';
+	import spaceUrl from '#lib/images/space.webp';
+	import smallSpaceUrl from '#lib/images/space-small.webp';
 
 	/**
 	 * Eye of the Helix: the home hero's background. The server renders the
 	 * static space photo and the arevakhach ornament; in the browser three.js
-	 * and GSAP load lazily (never with reduced motion) and a WebGL scene takes
+	 * and GSAP load on pointer movement or activation (never with reduced motion).
+	 * On activation the sign collapses and reforms as the WebGL scene takes
 	 * over: a warp-speed starfield, the Helix nebula and the eternity sign
 	 * built from the ornament's own toolpath, at the same spot. The name stays
 	 * readable throughout; its letters move only when hovered (a round trip:
@@ -53,7 +50,7 @@
 	/* static: server render, no JS or reduced motion; loading: fetching
 	   three.js; ready: WebGL; fallback: no WebGL or context lost. */
 
-	/** @type {HTMLDivElement | undefined} */
+	/** @type {HTMLImageElement | undefined} */
 	let photo = $state();
 	/** @type {HTMLDivElement | undefined} */
 	let ornament = $state();
@@ -64,13 +61,51 @@
 	/** @type {HTMLDivElement | undefined} */
 	let flash = $state();
 
+	const photoSources = `${smallSpaceUrl} 800w, ${spaceUrl} 1280w`;
+	const photoSizes = '(max-width: 600px) 100vw, 1280px';
+
+	let enabled = $state(false);
+	let reducedMotion = $state(false);
+	let canAnimate = $state(false);
+
+	/** @type {Promise<typeof import('./stage.js')> | undefined} */
+	let runtime;
+
+	function loadRuntime() {
+		return (runtime ??= import('./stage.js').catch((error) => {
+			runtime = undefined;
+			throw error;
+		}));
+	}
+
+	/** @param {PointerEvent} event */
+	function warmOnHover(event) {
+		if (event.pointerType === 'touch' || runtime) return;
+		// Moving over the artwork can warm the code without starting a scene.
+		void loadRuntime().catch(() => {});
+	}
+
 	/** Cheap check before fetching three.js; context creation can still fail, see start(). */
 	function webglAvailable() {
 		return 'WebGLRenderingContext' in window;
 	}
 
 	$effect(() => {
+		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const update = () => {
+			reducedMotion = preference.matches;
+			if (preference.matches) enabled = false;
+		};
+		canAnimate = webglAvailable();
+		update();
+		preference.addEventListener('change', update);
+		return () => preference.removeEventListener('change', update);
+	});
+
+	$effect(() => {
 		if (
+			!enabled ||
+			reducedMotion ||
 			!landing ||
 			!runway ||
 			!name ||
@@ -89,81 +124,89 @@
 
 	/** @param {import('./stage.js').HelixElements} els */
 	function mount(els) {
-		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-		/** Bumped to cancel a start still awaiting its modules. */
-		let run = 0;
+		let active = true;
 		/** @type {(() => void) | null} */
 		let teardown = null;
-
-		function stop() {
-			run += 1;
-			teardown?.();
-			teardown = null;
-		}
+		const isCurrent = () => active;
 
 		async function start() {
-			if (teardown) return;
-			if (!webglAvailable()) {
-				status = 'fallback';
-				return;
-			}
-			const token = ++run;
-			const isCurrent = () => token === run;
 			status = 'loading';
 			try {
 				// three.js, GSAP and ScrollTrigger come only with this chunk.
-				const { startHelix } = await import('./stage.js');
+				const { startHelix } = await loadRuntime();
 				if (!isCurrent()) return;
-				// The warp intro runs once per visit, and only from the very top: a
-				// reload or back/forward that restores a scroll, even one inside the
-				// hold, lands on the finished scene (scrubbed to that scroll).
-				const intro = !session.introPlayed && window.scrollY < els.landing.offsetHeight * 0.05;
 				const done = await startHelix({
 					els,
 					toolpath: heroToolpath,
 					textureUrl: spaceUrl,
-					intro,
 					isCurrent,
 					onStatus: (next) => {
 						if (isCurrent()) status = next;
 					}
 				});
 				if (!done) return;
-				// stop() may have run while startHelix was returning.
+				// The scene may have been switched off while startHelix was returning.
 				if (!isCurrent()) {
 					done();
 					return;
 				}
-				session.introPlayed = true;
 				teardown = done;
 			} catch {
 				if (isCurrent()) status = 'fallback';
 			}
 		}
 
-		const onMotionPreference = () => {
-			if (reduced.matches) {
-				stop();
-				status = 'static';
-			} else start();
-		};
-		reduced.addEventListener('change', onMotionPreference);
-		if (!reduced.matches) start();
-
+		start();
 		return () => {
-			reduced.removeEventListener('change', onMotionPreference);
-			stop();
+			active = false;
+			teardown?.();
+			status = 'static';
 		};
 	}
 </script>
 
+<svelte:head>
+	<link
+		rel="preload"
+		as="image"
+		imagesrcset={photoSources}
+		imagesizes={photoSizes}
+		fetchpriority="high"
+	/>
+</svelte:head>
+
 <div class="helix" data-status={status}>
 	<div class="backdrop">
-		<div class="hero-photo" bind:this={photo} aria-hidden="true"></div>
+		<img
+			class="hero-photo"
+			bind:this={photo}
+			src={spaceUrl}
+			srcset={photoSources}
+			sizes={photoSizes}
+			fetchpriority="high"
+			width="1280"
+			height="896"
+			alt=""
+		/>
 		<div class="hero-ornament" bind:this={ornament}>
 			<ToolpathOrnament preset="hero" toolpath={heroToolpath} />
 		</div>
 	</div>
+	{#if canAnimate && !reducedMotion}
+		<button
+			type="button"
+			class="scene-trigger"
+			aria-pressed={enabled}
+			aria-label="Animate the hero"
+			onpointermove={warmOnHover}
+			onclick={() => (enabled = !enabled)}
+		></button>
+		{#if status === 'loading' || status === 'fallback'}
+			<span class="visually-hidden" role="status">
+				{status === 'loading' ? 'Loading 3D animation' : '3D animation is unavailable'}
+			</span>
+		{/if}
+	{/if}
 	<div class="scrim" aria-hidden="true"></div>
 	<div class="flash" bind:this={flash} aria-hidden="true"></div>
 	<div class="hold" bind:this={hold} aria-hidden="true">
@@ -181,6 +224,25 @@
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
+	}
+	.scene-trigger {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		pointer-events: auto;
+		cursor: pointer;
+	}
+	.scene-trigger:focus-visible {
+		outline: 2px solid var(--hero-accent);
+		outline-offset: -4px;
+	}
+	@media print {
+		.scene-trigger {
+			display: none;
+		}
 	}
 	/* The static layers. A size container, so the photo can be sized against
 	   the hero's height (cqh) as well as its width. */
@@ -216,7 +278,8 @@
 		);
 		aspect-ratio: 1280 / 896;
 		translate: -49.6% -50.2%;
-		background: url('../../../images/space.jpg') center / 100% 100% no-repeat;
+		max-width: none;
+		height: auto;
 		filter: brightness(1.35);
 		/* The same edge fade as the WebGL plane. */
 		mask-image:

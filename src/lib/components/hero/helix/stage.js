@@ -35,12 +35,11 @@ import { initMotion } from './motion.js';
  * @param {HelixElements} options.els
  * @param {import('#lib/design/ornaments/geometry.js').Toolpath} options.toolpath
  * @param {string} options.textureUrl The space photo.
- * @param {boolean} options.intro Play the arrival.
  * @param {() => boolean} options.isCurrent False once the component has moved on (unmounted, motion reduced).
  * @param {(status: HelixStatus) => void} options.onStatus
  * @returns {Promise<(() => void) | null>} Teardown, or null when nothing was started.
  */
-export async function startHelix({ els, toolpath, textureUrl, intro, isCurrent, onStatus }) {
+export async function startHelix({ els, toolpath, textureUrl, isCurrent, onStatus }) {
 	const texture = await loadTexture(textureUrl);
 	if (!isCurrent()) {
 		texture.dispose();
@@ -128,7 +127,6 @@ export async function startHelix({ els, toolpath, textureUrl, intro, isCurrent, 
 			state,
 			drag,
 			project,
-			intro,
 			enabled: () => !lost,
 			els: {
 				landing,
@@ -267,7 +265,10 @@ export async function startHelix({ els, toolpath, textureUrl, intro, isCurrent, 
 		// Crossfade only once a frame is on the canvas.
 		let firstFrame = requestAnimationFrame(() => {
 			firstFrame = 0;
-			if (isCurrent() && !lost) onStatus('ready');
+			if (isCurrent() && !lost) {
+				onStatus('ready');
+				motion.playArrival();
+			}
 		});
 		undo.push(() => cancelAnimationFrame(firstFrame));
 

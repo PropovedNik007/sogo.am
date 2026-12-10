@@ -10,6 +10,7 @@ export default defineConfig({
 	plugins: [
 		sveltekit({
 			preprocess: vitePreprocess(),
+			inlineStyleThreshold: 52_000,
 			adapter: adapter({
 				pages: 'build',
 				assets: 'build',

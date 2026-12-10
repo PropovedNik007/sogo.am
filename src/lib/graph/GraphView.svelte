@@ -223,8 +223,7 @@
 	let wheelHint = $state(false);
 	// Initial values only; the setup effect keeps them current. The server (and a
 	// browser without JavaScript) renders the static state: a note plus the list
-	// fallback already open. The client switches to 'loading' as soon as the setup
-	// effect runs and collapses the list once the map is ready.
+	// fallback already open. The client switches to 'loading' near the viewport and collapses the list once the map is ready.
 	let status = $state(untrack(() => graphData?.nodes?.length) ? 'static' : 'empty');
 	let listOpen = $state(true);
 	/** Set once the user toggles the list themselves; we then never collapse it. */
@@ -347,6 +346,21 @@
 		untrack(placeTip);
 	});
 
+	// Leave the server-rendered list available while the map is offscreen.
+	let approached = $state(false);
+	$effect(() => {
+		const target = container;
+		if (!target || approached) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) approached = true;
+			},
+			{ rootMargin: '200px' }
+		);
+		observer.observe(target);
+		return () => observer.disconnect();
+	});
+
 	// (Re)build the renderer whenever the data, focus or mode changes. Client-only:
 	// effects never run during prerender, and the heavy libraries load lazily.
 	$effect(() => {
@@ -358,6 +372,7 @@
 			status = data.nodes.length ? 'loading' : 'empty';
 			return;
 		}
+		if (!approached) return;
 		const token = { cancelled: false, cleanup: null, renderer: null };
 		untrack(() => {
 			selectedId = null;
@@ -1336,7 +1351,9 @@
 		<div class="canvas" bind:this={container} role="img" aria-label={summary}></div>
 
 		{#if status === 'static'}
-			<p class="stage-note">The interactive map needs JavaScript — browse the list below.</p>
+			<p class="stage-note">
+				Browse the list below. The interactive map loads here when JavaScript is available.
+			</p>
 		{:else if status === 'loading'}
 			<p class="stage-note" aria-hidden="true">Laying out the map…</p>
 		{:else if status === 'no-webgl'}

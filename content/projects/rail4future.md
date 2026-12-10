@@ -1,7 +1,7 @@
 ---
 visibility: public
 section: projects
-cover: images/projects/rail4future.jpg
+cover: images/projects/rail4future.webp
 featured: true
 featured_order: 3
 created: 2024-01-01

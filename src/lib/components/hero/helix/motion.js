@@ -60,7 +60,6 @@ const NO_HOLD = 'a, button, input, textarea, select, label, summary, h1, h2, p, 
  * @param {HelixState} options.state
  * @param {import('./scene.js').Drag} options.drag The sign's drag: this module sets its target, the scene springs it.
  * @param {(target: { x: number, y: number }) => { x: number, y: number }} options.project Writes the sign centre on screen, in .landing px.
- * @param {boolean} options.intro Play the arrival (first view of the session).
  * @param {() => boolean} options.enabled False while the scene cannot show (context lost): no hover flight, no hold.
  * @param {object} options.els
  * @param {HTMLElement} options.els.landing The hero's stage.
@@ -70,7 +69,7 @@ const NO_HOLD = 'a, button, input, textarea, select, label, summary, h1, h2, p, 
  * @param {SVGCircleElement} options.els.holdBar
  * @param {HTMLElement} options.els.flash
  */
-export function initMotion({ gsap, ScrollTrigger, state, drag, project, intro, enabled, els }) {
+export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled, els }) {
 	gsap.registerPlugin(ScrollTrigger);
 	const { landing, runway, name, hold, holdBar, flash } = els;
 	const outers = /** @type {HTMLElement[]} */ ([...name.querySelectorAll('.l-outer')]);
@@ -109,7 +108,8 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, intro, e
 		cleanups.push(() => target.removeEventListener(type, fn, opts));
 	};
 
-	let introDone = !intro;
+	/** @type {gsap.core.Timeline | null} */
+	let arrival = null;
 	let holding = false;
 	/** @type {number | null} */
 	let pressId = null;
@@ -125,26 +125,6 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, intro, e
 
 	const ctx = gsap.context(() => {
 		gsap.set(holdBar, { strokeDasharray: circumference, strokeDashoffset: circumference });
-
-		// ------------------------------------------------------------ intro
-		// Only the scene arrives: stars warp in, the nebula brightens, the arms
-		// assemble and the toolpath draws. The name is readable throughout.
-		if (intro) {
-			Object.assign(state, { fly: 1, warp: 1, assemble: 0, draw: 0, ring: 0, nebula: 0 });
-			gsap
-				.timeline({
-					defaults: { ease: 'power3.out' },
-					onComplete: () => {
-						introDone = true;
-					}
-				})
-				.to(state, { warp: 0, duration: 2.9, ease: 'expo.out' }, 0)
-				.to(state, { fly: 0, duration: 3.2, ease: 'expo.out' }, 0)
-				.to(state, { nebula: 1, duration: 2.4, ease: 'power2.out' }, 0.5)
-				.to(state, { assemble: 1, duration: 2.4, ease: 'power3.out' }, 0.55)
-				.to(state, { ring: 1, duration: 1.7, ease: 'power2.inOut' }, 1.0)
-				.to(state, { draw: 1, duration: 2.1, ease: 'power1.inOut' }, 1.3);
-		}
 
 		// ------------------------------------------------------------ scroll
 		// The hold (the runway's extra height, while the stage sticks): the
@@ -191,7 +171,7 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, intro, e
 	// their own, even while the pointer rests on the name; a new flight needs
 	// a new pointerenter. Leaving early brings them back at once.
 	function peel() {
-		if (!introDone || holding || !enabled() || flight !== 'idle') return;
+		if (arrival?.isActive() || holding || !enabled() || flight !== 'idle') return;
 		flight = 'out';
 		setPerspectiveOrigin();
 		ctx.add(() => {
@@ -340,7 +320,7 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, intro, e
 	/** @param {PointerEvent} e */
 	function startHold(e) {
 		// Mouse and pen only: on touch a press is a scroll or a tap.
-		if (e.pointerType === 'touch' || e.button !== 0 || !introDone || !enabled()) return;
+		if (e.pointerType === 'touch' || e.button !== 0 || arrival?.isActive() || !enabled()) return;
 		if (bangTl?.isActive()) return; // let the big bang settle first
 		const target = /** @type {Element | null} */ (e.target);
 		if (!target || target.closest(NO_HOLD)) return;
@@ -498,6 +478,7 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, intro, e
 		drag.tx = 0;
 		drag.ty = 0;
 		ctx.add(() => {
+			arrival?.kill();
 			holdTl?.kill();
 			holdTl = null;
 			bangTl?.kill();
@@ -536,6 +517,14 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, intro, e
 	listen(window, 'blur', () => release());
 
 	return {
+		playArrival() {
+			ctx.add(() => {
+				arrival = gsap
+					.timeline()
+					.to(state, { collapse: 1, glow: 1.5, duration: 0.75, ease: 'power2.in' }, 0)
+					.to(state, { collapse: 0, glow: 1, duration: 0.95, ease: 'power3.out' });
+			});
+		},
 		/** Re-aim the letters after a resize. */
 		refresh() {
 			if (flight !== 'idle') setPerspectiveOrigin();

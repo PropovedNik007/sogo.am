@@ -234,6 +234,8 @@
 	}
 	.copyright a {
 		color: var(--color-text);
+		text-decoration: underline;
+		text-underline-offset: 0.22em;
 	}
 	@media (max-width: 720px) {
 		.footer-inner {

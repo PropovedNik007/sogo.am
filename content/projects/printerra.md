@@ -1,7 +1,7 @@
 ---
 visibility: public
 section: projects
-cover: images/projects/3dprinterthesis.png
+cover: images/projects/3dprinterthesis.webp
 created: 2024-06-01
 updated: 2026-11-22
 tags: [machine-learning, OpenCV, NumPy, Python]
