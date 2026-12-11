@@ -12,7 +12,7 @@
 	 * On hover the WebGL scene takes
 	 * over: a warp-speed starfield, the Helix nebula and the eternity sign
 	 * built from the ornament's own toolpath, at the same spot. Clicking or tapping
-	 * the hero collapses and reforms the sign. The name stays
+	 * the hero briefly pulls the sign inward. The name stays
 	 * readable throughout; its letters move only when hovered (a round trip:
 	 * they fly into the sign and come back on their own) and on press-and-hold
 	 * (pulled into the sign, then burst back on release).
@@ -69,15 +69,15 @@
 	let reducedMotion = $state(false);
 	let canAnimate = $state(false);
 
-	let collapsePending = false;
+	let pulsePending = false;
 	/** @type {Awaited<ReturnType<typeof import('./stage.js').startHelix>>} */
 	let scene = null;
 
-	function collapseSign() {
+	function activateSign() {
 		if (status === 'fallback') return;
-		if (status === 'ready') scene?.playCollapse();
+		if (status === 'ready') scene?.pulseSign();
 		else {
-			collapsePending = true;
+			pulsePending = true;
 			enabled = true;
 		}
 	}
@@ -150,9 +150,9 @@
 					onStatus: (next) => {
 						if (!isCurrent()) return;
 						status = next;
-						if (next === 'ready' && collapsePending && scene) {
-							collapsePending = false;
-							scene.playCollapse();
+						if (next === 'ready' && pulsePending && scene) {
+							pulsePending = false;
+							scene.pulseSign();
 						}
 					}
 				});
@@ -173,7 +173,7 @@
 			active = false;
 			scene?.dispose();
 			scene = null;
-			collapsePending = false;
+			pulsePending = false;
 			status = 'static';
 		};
 	}
@@ -207,7 +207,7 @@
 		</div>
 	</div>
 	{#if canAnimate && !reducedMotion}
-		<button type="button" class="scene-trigger" aria-label="Animate the hero" onclick={collapseSign}
+		<button type="button" class="scene-trigger" aria-label="Animate the hero" onclick={activateSign}
 		></button>
 		{#if status === 'loading' || status === 'fallback'}
 			<span class="visually-hidden" role="status">

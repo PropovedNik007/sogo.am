@@ -110,7 +110,7 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 	};
 
 	/** @type {gsap.core.Timeline | null} */
-	let arrival = null;
+	let clickPulse = null;
 	let holding = false;
 	/** @type {number | null} */
 	let pressId = null;
@@ -172,7 +172,7 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 	// their own, even while the pointer rests on the name; a new flight needs
 	// a new pointerenter. Leaving early brings them back at once.
 	function peel() {
-		if (arrival?.isActive() || holding || !enabled() || flight !== 'idle') return;
+		if (clickPulse?.isActive() || holding || !enabled() || flight !== 'idle') return;
 		flight = 'out';
 		setPerspectiveOrigin();
 		ctx.add(() => {
@@ -321,12 +321,13 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 	/** @param {PointerEvent} e */
 	function startHold(e) {
 		// Mouse and pen only: on touch a press is a scroll or a tap.
-		if (e.pointerType === 'touch' || e.button !== 0 || arrival?.isActive() || !enabled()) return;
+		if (e.pointerType === 'touch' || e.button !== 0 || !enabled()) return;
 		if (bangTl?.isActive()) return; // let the big bang settle first
 		const target = /** @type {Element | null} */ (e.target);
 		if (!target || target.closest(NO_HOLD)) return;
 		// Empty space only: no text selection starts from a hold.
 		e.preventDefault();
+		clickPulse?.kill();
 		holding = true;
 		pressId = e.pointerId;
 		if (flight === 'out') unpeel(true); // letters that flew away come back so they can be pulled in
@@ -479,7 +480,7 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 		drag.tx = 0;
 		drag.ty = 0;
 		ctx.add(() => {
-			arrival?.kill();
+			clickPulse?.kill();
 			holdTl?.kill();
 			holdTl = null;
 			bangTl?.kill();
@@ -518,15 +519,16 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 	listen(window, 'blur', () => release());
 
 	return {
-		playCollapse() {
-			if (!enabled() || holding || arrival?.isActive() || bangTl?.isActive()) return;
-			// A quick pointer click can leave the hold easing back to rest.
+		pulseSign() {
+			if (!enabled() || holding || clickPulse?.isActive() || bangTl?.isActive()) return;
+			// The click event also follows a released hold. Let that gesture settle.
+			if (state.charge >= 0.12) return;
 			if (holdTl?.isActive()) halt();
 			ctx.add(() => {
-				arrival = gsap
+				clickPulse = gsap
 					.timeline()
-					.to(state, { collapse: 1, glow: 1.5, duration: 0.75, ease: 'power2.in' }, 0)
-					.to(state, { collapse: 0, glow: 1, duration: 0.95, ease: 'power3.out' });
+					.to(state, { collapse: 0.3, glow: 1.15, duration: 0.22, ease: 'power2.out' })
+					.to(state, { collapse: 0, glow: 1, duration: 0.35, ease: 'power2.out' });
 			});
 		},
 		/** Re-aim the letters after a resize. */
