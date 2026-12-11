@@ -320,13 +320,13 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 
 	/** @param {PointerEvent} e */
 	function startHold(e) {
-		// Mouse and pen only: on touch a press is a scroll or a tap.
-		if (e.pointerType === 'touch' || e.button !== 0 || !enabled()) return;
+		if (holding || !e.isPrimary || e.button !== 0 || !enabled()) return;
 		if (bangTl?.isActive()) return; // let the big bang settle first
 		const target = /** @type {Element | null} */ (e.target);
 		if (!target || target.closest(NO_HOLD)) return;
+		if (e.pointerType === 'touch' && !target.closest('.scene-trigger')) return;
 		// Empty space only: no text selection starts from a hold.
-		e.preventDefault();
+		if (e.pointerType !== 'touch') e.preventDefault();
 		clickPulse?.kill();
 		holding = true;
 		pressId = e.pointerId;
@@ -373,7 +373,7 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 		if (!holding || (e && pressId !== null && e.pointerId !== pressId)) return;
 		holding = false;
 		pressId = null;
-		const power = bangPower(state.charge);
+		const power = e?.type === 'pointerup' ? bangPower(state.charge) : null;
 		ctx.add(() => {
 			gsap.to(hold, { opacity: 0, scale: 1.3, duration: 0.3, ease: 'power2.out' });
 			if (power === null) {
@@ -519,6 +519,7 @@ export function initMotion({ gsap, ScrollTrigger, state, drag, project, enabled,
 	listen(window, 'blur', () => release());
 
 	return {
+		startHold,
 		pulseSign() {
 			if (!enabled() || holding || clickPulse?.isActive() || bangTl?.isActive()) return;
 			// The click event also follows a released hold. Let that gesture settle.

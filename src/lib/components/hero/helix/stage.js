@@ -36,7 +36,7 @@ import { initMotion } from './motion.js';
  * @param {string} options.textureUrl The space photo.
  * @param {() => boolean} options.isCurrent False once the component has moved on (unmounted, motion reduced).
  * @param {(status: HelixStatus) => void} options.onStatus
- * @returns {Promise<{ dispose: () => void, pulseSign: () => void } | null>}
+ * @returns {Promise<{ dispose: () => void, pulseSign: () => void, startHold: (event: PointerEvent) => void } | null>}
  */
 export async function startHelix({ els, toolpath, textureUrl, isCurrent, onStatus }) {
 	const texture = await loadTexture(textureUrl);
@@ -268,6 +268,6 @@ export async function startHelix({ els, toolpath, textureUrl, isCurrent, onStatu
 		});
 		undo.push(() => cancelAnimationFrame(firstFrame));
 
-		return { dispose: teardown, pulseSign: motion.pulseSign };
+		return { dispose: teardown, pulseSign: motion.pulseSign, startHold: motion.startHold };
 	}
 }

@@ -70,8 +70,22 @@
 	let canAnimate = $state(false);
 
 	let pulsePending = false;
+	/** @type {PointerEvent | null} */
+	let pendingTouch = null;
 	/** @type {Awaited<ReturnType<typeof import('./stage.js').startHelix>>} */
 	let scene = null;
+
+	/** @param {PointerEvent} event */
+	function prepareTouchHold(event) {
+		if (event.pointerType !== 'touch' || !event.isPrimary || status === 'ready') return;
+		pendingTouch = event;
+		enabled = true;
+	}
+
+	/** @param {PointerEvent} event */
+	function clearTouchHold(event) {
+		if (pendingTouch?.pointerId === event.pointerId) pendingTouch = null;
+	}
 
 	function activateSign() {
 		if (status === 'fallback') return;
@@ -150,9 +164,11 @@
 					onStatus: (next) => {
 						if (!isCurrent()) return;
 						status = next;
-						if (next === 'ready' && pulsePending && scene) {
+						if (next === 'ready' && scene) {
+							if (pendingTouch) scene.startHold(pendingTouch);
+							else if (pulsePending) scene.pulseSign();
+							pendingTouch = null;
 							pulsePending = false;
-							scene.pulseSign();
 						}
 					}
 				});
@@ -174,6 +190,7 @@
 			scene?.dispose();
 			scene = null;
 			pulsePending = false;
+			pendingTouch = null;
 			status = 'static';
 		};
 	}
@@ -207,7 +224,15 @@
 		</div>
 	</div>
 	{#if canAnimate && !reducedMotion}
-		<button type="button" class="scene-trigger" aria-label="Animate the hero" onclick={activateSign}
+		<button
+			type="button"
+			class="scene-trigger"
+			aria-label="Animate the hero"
+			onpointerdown={prepareTouchHold}
+			onpointerup={clearTouchHold}
+			onpointercancel={clearTouchHold}
+			oncontextmenu={(event) => event.preventDefault()}
+			onclick={activateSign}
 		></button>
 		{#if status === 'loading' || status === 'fallback'}
 			<span class="visually-hidden" role="status">
@@ -242,6 +267,9 @@
 		background: transparent;
 		pointer-events: auto;
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		-webkit-touch-callout: none;
+		user-select: none;
 	}
 	.scene-trigger:focus-visible {
 		outline: 2px solid var(--hero-accent);
