@@ -1,10 +1,10 @@
 {
-	"generatedAt": "2026-11-22T19:50:39.814Z",
+	"generatedAt": "2026-12-23T23:34:24.855Z",
 	"login": "PropovedNik007",
 	"private": {
-		"reposContributed": 19,
-		"commits": 2592,
-		"pullRequests": 845,
+		"reposContributed": 23,
+		"commits": 4610,
+		"pullRequests": 1188,
 		"commitsByMonth": {
 			"2026-01": 3,
 			"2026-02": 34,
@@ -16,18 +16,19 @@
 			"2026-08": 129,
 			"2026-09": 470,
 			"2026-10": 747,
-			"2026-11": 307
+			"2026-11": 589,
+			"2026-12": 1736
 		},
 		"languageBytes": {
-			"Go": 28845753,
-			"Python": 26466247,
-			"JavaScript": 12702561,
-			"Rust": 8962255,
-			"HTML": 7010300,
-			"TypeScript": 5888672,
-			"Jupyter Notebook": 2941418,
-			"CSS": 651482,
-			"Other": 896646
+			"Go": 33686608,
+			"Python": 33256558,
+			"JavaScript": 20048342,
+			"Rust": 17652345,
+			"TypeScript": 10646959,
+			"HTML": 7878984,
+			"CSS": 937763,
+			"Shell": 743144,
+			"Other": 447330
 		}
 	}
 }
