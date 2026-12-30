@@ -9,6 +9,7 @@
 	import SkillsRadar from '#lib/components/charts/SkillsRadar.svelte';
 	import { onDestroy } from 'svelte';
 	import PrintHeadTabs from '#lib/components/ui/PrintHeadTabs.svelte';
+	import ExploreScene from '#lib/components/ui/ExploreScene.svelte';
 	import { PRINT_CLASS } from '#lib/design/effects/printReveal.js';
 	import { glideTo } from '#lib/design/effects/glide.js';
 	import { cv, cvProjectPath } from '#lib/content/cv.js';
@@ -540,16 +541,23 @@
 				<h2>Work, making, and movement.</h2>
 			</div>
 		</div>
-		<div class="channel-grid reveal">
-			{#each channels as channel (channel.path)}
-				<a class="surface tint-quiet" data-section={channel.section} href={sitePath(channel.path)}>
-					<span class="index-num">{channel.number}</span>
-					<h3>{channel.title}</h3>
-					<p>{channel.text}</p>
-					<strong class="count">{channel.count}</strong>
-					<b aria-hidden="true">↗</b>
-				</a>
-			{/each}
+		<div class="channel-stage">
+			<ExploreScene />
+			<div class="channel-grid reveal">
+				{#each channels as channel (channel.path)}
+					<a
+						class="surface tint-quiet"
+						data-section={channel.section}
+						href={sitePath(channel.path)}
+					>
+						<span class="index-num">{channel.number}</span>
+						<h3>{channel.title}</h3>
+						<p>{channel.text}</p>
+						<strong class="count">{channel.count}</strong>
+						<b aria-hidden="true">↗</b>
+					</a>
+				{/each}
+			</div>
 		</div>
 	</div>
 </section>
@@ -1252,9 +1260,24 @@
 		color: var(--color-text-muted);
 		font-size: var(--text-sm);
 	}
+	/* No ground or hairlines of its own: the scene (ExploreScene.svelte) lies
+	   behind the cards, comes up out of the page black, ends before the
+	   pattern rail and sinks back into the page above the footer. */
 	.channels {
-		border-block: 1px solid var(--color-border);
-		background: var(--color-bg-sunken);
+		/* One unit of the scene's drawing: 1px from 1440px up, then with the
+		   window, but never so small that Sis meets the heading. */
+		--scene-unit: clamp(0.5px, 100vw / 1440, 1px);
+		/* The drawing is wider than the window. Not `hidden`, which would make
+		   this the scroll container of the cards' .reveal. */
+		overflow-x: clip;
+	}
+	/* Headroom for the summits between the section's top and the cards. */
+	.channels .section-heading {
+		align-items: start;
+		min-height: calc(340 * var(--scene-unit));
+	}
+	.channel-stage {
+		position: relative;
 	}
 	/* One card per channel, each tinted toward its section's accent. */
 	.channel-grid {
@@ -1269,6 +1292,11 @@
 		min-height: 13rem;
 		padding: var(--card-pad);
 		color: var(--color-text);
+	}
+	/* A touch lighter than the accent: the sport red alone falls just short
+	   of AA on this card once the page grain is over it. */
+	.channel-grid .index-num {
+		color: color-mix(in srgb, var(--accent) 88%, var(--color-heading));
 	}
 	.channel-grid h3 {
 		margin: var(--space-6) 0 var(--space-3);
@@ -1329,15 +1357,33 @@
 		.channel-grid a {
 			min-height: 10rem;
 		}
+		/* The phone drawing: full size at 390px, capped soon after so the
+		   cards stay close. */
+		.channels {
+			--scene-unit: calc(min(100vw, 25rem) / 390);
+		}
+		.channels .section-heading {
+			min-height: calc(272 * var(--scene-unit));
+		}
 		.section-heading {
 			align-items: start;
 			flex-direction: column;
 		}
 	}
-	/* Over the moving universe, cards rise in without fading, so their glass
-	   stays opaque and the text keeps its contrast throughout (app.css,
-	   .reveal). */
-	.tab-flow :global(.reveal) {
+	/* No scene, so no room to leave for it: the G-code view and paper. */
+	:global(html[data-gcode='on']) .channels {
+		--scene-unit: 0px;
+	}
+	@media print {
+		.channels {
+			--scene-unit: 0px;
+		}
+	}
+	/* Over the moving universe and the Explore scene, cards rise in without
+	   fading, so their surface stays opaque and the text keeps its contrast
+	   throughout (app.css, .reveal). */
+	.tab-flow :global(.reveal),
+	.channel-grid.reveal {
 		animation-name: reveal-rise-solid;
 	}
 	@keyframes -global-reveal-rise-solid {

@@ -15,7 +15,16 @@ export const SITE_URL = SITE_ORIGIN;
 export const CITY = cv.location.split(',')[0].trim();
 export const COUNTRY = 'Austria';
 export const COUNTRY_CODE = 'AT';
+/** The real photo, for structured data. */
 export const PROFILE_IMAGE = 'images/profile.jpg';
+
+/** Link preview for every page without a picture of its own. */
+export const SHARE_CARD = {
+	src: 'images/art/share-card.jpg',
+	width: 1200,
+	height: 630,
+	alt: `Illustrated portrait of ${cv.name}, ${cv.headline} in ${CITY}, in front of a snowy mountain that turns into a low-poly mesh`
+};
 
 /** Approved public contact channels. */
 export const PROFILE = {

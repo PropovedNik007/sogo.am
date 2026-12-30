@@ -3,6 +3,7 @@
 	import Breadcrumb from '#lib/components/ui/Breadcrumb.svelte';
 	import PageIntro from '#lib/components/ui/PageIntro.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import SubjectArt from '#lib/components/ui/SubjectArt.svelte';
 	import ContentCard from '#lib/components/cards/ContentCard.svelte';
 	import GraphView from '#lib/graph/GraphView.svelte';
 	let { data } = $props();
@@ -15,12 +16,15 @@
 />
 
 <div class="shell page" data-section="diy">
-	<Breadcrumb items={[{ label: 'DIY' }]} />
-	<PageIntro
-		eyebrow="Made, tested, adjusted"
-		title="DIY"
-		description="Physical work has a different feedback loop. These notes collect miniature batches, print settings, workshop experiments, and what I would change next time."
-	/>
+	<div class="intro">
+		<SubjectArt subject="diy" />
+		<Breadcrumb items={[{ label: 'DIY' }]} />
+		<PageIntro
+			eyebrow="Made, tested, adjusted"
+			title="DIY"
+			description="Physical work has a different feedback loop. These notes collect miniature batches, print settings, workshop experiments, and what I would change next time."
+		/>
+	</div>
 	{#if data.items.length}
 		<section aria-labelledby="diy-notes">
 			<div class="section-head">
@@ -48,6 +52,11 @@
 </div>
 
 <style>
+	/* SubjectArt places itself against this box and stays behind its text. */
+	.intro {
+		position: relative;
+		isolation: isolate;
+	}
 	.map {
 		margin-top: var(--space-9);
 	}

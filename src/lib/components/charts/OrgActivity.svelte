@@ -1,10 +1,12 @@
 <script>
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import YearRidge from './YearRidge.svelte';
 	import { MONTH_LABELS, formatMonth } from '#lib/github/stats.js';
 
 	/**
-	 * Combined GitHub activity: public and private commits per month over the
-	 * last 24 months, then "Work in private repositories" as one block of
+	 * Combined GitHub activity: public and private commits per month, as a
+	 * mountain range of the last 12 months (YearRidge.svelte) and as a chart of
+	 * the last 24 months, then "Work in private repositories" as one block of
 	 * combined totals (commits, pull requests, repositories, active period) and
 	 * the language mix. Built from the committed snapshots
 	 * (src/lib/github/github.json and orgs.json); nothing per organisation, and
@@ -177,6 +179,7 @@
 			</p>
 		</EmptyState>
 	{:else}
+		<YearRidge {data} {span} headingLevel={h + 1} />
 		<figure class="chart-panel combined" aria-labelledby="{uid}-chart-title">
 			<figcaption>
 				<svelte:element this={sub} id="{uid}-chart-title" class="panel-title surface-title"

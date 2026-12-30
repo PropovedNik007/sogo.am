@@ -1,6 +1,5 @@
 <script>
-	import { cv } from '#lib/content/cv.js';
-	import { absoluteUrl, jsonLdScript, PROFILE_IMAGE } from './site.js';
+	import { absoluteUrl, jsonLdScript, SHARE_CARD } from './site.js';
 
 	/** @type {{
 	 *   path: string,
@@ -14,7 +13,7 @@
 	let { path, title, description, image, type = 'website', noindex = false, schema } = $props();
 
 	let url = $derived(absoluteUrl(path));
-	let imageUrl = $derived(absoluteUrl('/' + (image ?? PROFILE_IMAGE)));
+	let imageUrl = $derived(absoluteUrl('/' + (image ?? SHARE_CARD.src)));
 </script>
 
 <svelte:head>
@@ -30,8 +29,14 @@
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={imageUrl} />
-		{#if !image}<meta property="og:image:alt" content={`Portrait of ${cv.name}`} />{/if}
-		<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+		<!-- The size and the words belong to the default card only: a page's own
+		     image can be any size. -->
+		{#if !image}
+			<meta property="og:image:width" content={String(SHARE_CARD.width)} />
+			<meta property="og:image:height" content={String(SHARE_CARD.height)} />
+			<meta property="og:image:alt" content={SHARE_CARD.alt} />
+		{/if}
+		<meta name="twitter:card" content="summary_large_image" />
 		{#if schema}{@html jsonLdScript(schema)}{/if}
 	{/if}
 </svelte:head>

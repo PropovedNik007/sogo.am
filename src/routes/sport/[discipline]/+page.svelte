@@ -6,10 +6,12 @@
 	import PageIntro from '#lib/components/ui/PageIntro.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import ContentCard from '#lib/components/cards/ContentCard.svelte';
-	import MountainsBackdrop from '#lib/components/ui/MountainsBackdrop.svelte';
+	import SubjectArt from '#lib/components/ui/SubjectArt.svelte';
 	import { DISCIPLINE_META } from '#lib/design/sections.js';
 	let { data } = $props();
 	let meta = $derived(DISCIPLINE_META[data.discipline]);
+	/** The disciplines with a painting; the others keep a plain intro. */
+	let art = $derived(['hiking', 'boxing'].includes(data.discipline) ? data.discipline : null);
 	let others = $derived(Object.entries(DISCIPLINE_META).filter(([key]) => key !== data.discipline));
 </script>
 
@@ -21,8 +23,8 @@
 />
 
 <div class="shell page" data-section="sport">
-	<div class="intro" class:hiking={data.discipline === 'hiking'}>
-		{#if data.discipline === 'hiking'}<MountainsBackdrop />{/if}
+	<div class="intro" class:with-art={art}>
+		{#if art}<SubjectArt subject={art} />{/if}
 		<Breadcrumb items={[{ label: 'Sport', href: '/sport' }, { label: meta.label }]} />
 		<PageIntro
 			eyebrow={`${meta.icon} Sport discipline`}
@@ -78,11 +80,8 @@
 </div>
 
 <style>
-	/* Hiking: Ararat (Sis and Masis) and Aragats stand behind the intro, their plain resting
-	   on the khachkar rule below it. */
-	.intro.hiking {
-		/* PageIntro's khachkar rule is 2.5rem tall: the plain stands on it. */
-		--mountains-offset: 2.5rem;
+	/* SubjectArt places itself against this box and stays behind its text. */
+	.intro.with-art {
 		position: relative;
 		isolation: isolate;
 	}
